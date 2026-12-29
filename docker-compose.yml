@@ -18,7 +18,7 @@ services:
 
   grafana:
     restart: ${RESTART_POLICY:-always}
-    image: grafana/grafana:8.1.0
+    image: grafana/grafana:8.1.8
     environment:
       - INFLUXDB_DB
       - INFLUXDB_ADMIN_USER
