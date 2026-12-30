@@ -69,7 +69,7 @@ services:
   # local Alloy instance to forward traces to Tempo
   alloy:
     restart: ${RESTART_POLICY:-always}
-    image: docker.io/grafana/alloy:v1.14.1@sha256:8f5666aebb871ba43ee2d65159c5d1c26c903720efafaf2d9ed4e237afc3bc88
+    image: docker.io/grafana/alloy:v1.23.0-distroless@sha256:f32c54112419f9e6e101052b0e2b3f2ef12e2ccd072a7d54e3fe0cfdbb58c08a
     environment:
       - OTELCOL_HOST
     command:
