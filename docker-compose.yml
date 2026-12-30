@@ -18,7 +18,7 @@ services:
 
   grafana:
     restart: ${RESTART_POLICY:-always}
-    image: grafana/grafana:10.4.19-security-01@sha256:5584505cb75be8cb14c19d7473a87e2675c68b34b546bc1923ef74300c337111
+    image: docker.io/grafana/grafana:13.2.9-distroless-slim@sha256:8b85bf558854e0cb5187bb812b3610c750cb472f1da09e205681bc0c37d4f4ed
     environment:
       - INFLUXDB_DB
       - INFLUXDB_ADMIN_USER
@@ -70,7 +70,7 @@ services:
     mem_limit: 9g
     volumes:
       - elasticsearch-data:/usr/share/elasticsearch/data
-      - elasticsearch-backup:/opt/elasticsearch
+      - elasticsearch-backup:/opt/elasticsearch/backups
     ports:
       - ${ES_API_EXPOSE:-127.0.0.1:9200}:9200
       - ${ES_NODE_COMMUNICATION_EXPOSE:-127.0.0.1:9300}:9300
@@ -104,7 +104,7 @@ services:
     restart: ${RESTART_POLICY:-always}
     image: prom/prometheus:v2.30.0
     volumes:
-      - ./configs/prometheus/:/etc/prometheus/
+      - ./configs/${PROMETHEUS_CONFIG_DIR:-prometheus}/:/etc/prometheus/
       - prometheus-data:/prometheus
     command:
       - '--config.file=/etc/prometheus/config.yml'
@@ -137,7 +137,7 @@ services:
 
   jaeger:
     restart: ${RESTART_POLICY:-always}
-    image: docker.io/jaegertracing/jaeger:2.16.0@sha256:bf7f805da4c2bc8d58a6c81ee650fdb6b8e4287698f95fbe231c09c865bc397f
+    image: docker.io/jaegertracing/jaeger:2.23.0@sha256:3823829974ccfc2485d2e48b165579091f32295022ae80ca49704e2f4834116e
     environment:
       - COLLECTOR_ZIPKIN_HTTP_PORT=9411
     ports:
@@ -149,7 +149,7 @@ services:
 
   otelcol:
     restart: ${RESTART_POLICY:-always}
-    image: docker.io/otel/opentelemetry-collector-contrib:0.148.0@sha256:8164eab2e6bca9c9b0837a8d2f118a6618489008a839db7f9d6510e66be3923c
+    image: docker.io/otel/opentelemetry-collector-contrib:0.167.0@sha256:f563e1c93442c64c14b6922c9ec92ef611b74af509987e17014e685d64f2b8d0
     volumes:
       - ./configs/otelcol/config.yaml:/etc/otelcol/config.yaml:ro
     command: ["--config", "/etc/otelcol/config.yaml"]
