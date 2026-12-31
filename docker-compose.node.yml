@@ -66,3 +66,26 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:rw
     ports:
       - 8280:8080
+  # local Alloy instance to forward OTLP metrics, logs and traces to the central collector
+  alloy:
+    restart: ${RESTART_POLICY:-always}
+    image: docker.io/grafana/alloy:v1.23.0-distroless@sha256:f32c54112419f9e6e101052b0e2b3f2ef12e2ccd072a7d54e3fe0cfdbb58c08a
+    environment:
+      - OTELCOL_HOST
+      - OTELCOL_BASIC_AUTH_PASSWORD
+    command:
+      - run
+      - /etc/alloy/config.alloy
+      - --storage.path=/var/lib/alloy/data
+      - --server.http.listen-addr=0.0.0.0:12345
+    volumes:
+      - ./configs/alloy:/etc/alloy:ro
+      - alloy-data:/var/lib/alloy/data
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - 0.0.0.0:4317:4317
+      - 0.0.0.0:4318:4318
+      - ${ALLOY_EXPOSE_UI:-127.0.0.1:12345}:12345
+volumes:
+  alloy-data:

@@ -124,6 +124,10 @@ jobs:
           # exporter exporter config (proxy to other exporters)
           echo "EXPORTER_EXPORTER_CONFIG_DIR=${{ matrix.server.exporter_exporter_config_dir }}" >> .env
 
+          # central OTel Collector endpoint for Alloy
+          echo "OTELCOL_HOST=https://otlp.openfoodfacts.org" >> .env
+          echo "OTELCOL_BASIC_AUTH_PASSWORD=${{ secrets.FREE_EXPORTERS_PASSWORD }}" >> .env
+
     - name: Start services
       uses: appleboy/ssh-action@master
       with:
