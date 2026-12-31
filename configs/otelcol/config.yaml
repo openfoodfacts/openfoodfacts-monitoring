@@ -1,3 +1,11 @@
+extensions:
+  # Basic auth for OTLP/HTTP ingestion through the reverse proxy at
+  # otlp.openfoodfacts.org, using the same "prometheus" user/password as the
+  # Prometheus exporter endpoints.
+  basic_auth/server:
+    htpasswd:
+      inline: "prometheus:${OTELCOL_BASIC_AUTH_PASSWORD}"
+
 receivers:
   otlp:
     protocols:
@@ -5,6 +13,8 @@ receivers:
         endpoint: 0.0.0.0:4317
       http:
         endpoint: 0.0.0.0:4318
+        auth:
+          authenticator: basic_auth/server
 
 processors:
   batch: {}
@@ -51,11 +61,8 @@ exporters:
   # Keep the `debug` exporter available for local debugging.
   debug: {}
 
-  # sentry exporter removed for smoke test (set SENTRY_* envs and re-add if needed)
-
-  # sentry exporter removed for smoke test (set SENTRY_* envs and re-add if needed)
-
 service:
+  extensions: [basic_auth/server]
   pipelines:
     traces:
       receivers: [otlp]
@@ -64,7 +71,7 @@ service:
     logs:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [debug]
+      exporters: [elasticsearch]
     metrics:
       receivers: [otlp]
       processors: [memory_limiter, batch]

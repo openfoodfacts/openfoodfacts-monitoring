@@ -89,6 +89,19 @@ jobs:
             # Prometheus
             echo "PROMETHEUS_RETENTION_SIZE=30GB" >> .env
 
+            # OpenTelemetry Collector
+            echo "OTEL_PROBABILISTIC_SAMPLING_PERCENTAGE=1" >> .env
+            echo "ELASTICSEARCH_HOSTS=https://elasticsearch.openfoodfacts.org:443" >> .env
+            echo "ELASTICSEARCH_USERNAME=off" >> .env
+            echo "ELASTICSEARCH_PASSWORD=${{ secrets.ELASTICSEARCH_PASSWORD }}" >> .env
+            # OTLP ingestion basic auth (username "prometheus"), same password as
+            # the Prometheus exporter endpoints.
+            echo "OTELCOL_BASIC_AUTH_PASSWORD=${{ secrets.FREE_EXPORTERS_PASSWORD }}" >> .env
+            # Keep the host binding on loopback; the reverse proxy reaches the
+            # collector through the reverse_proxy_internal Docker network.
+            echo "OTELCOL_OTLP_GRPC_EXPOSE=127.0.0.1:14317" >> .env
+            echo "OTELCOL_OTLP_HTTP_EXPOSE=127.0.0.1:14318" >> .env
+
             # Grafana
             echo "GF_SERVER_ROUTER_LOGGING=true" >> .env
             echo "GF_SECURITY_ADMIN_USER=off" >> .env

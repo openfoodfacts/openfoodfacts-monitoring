@@ -154,13 +154,11 @@ services:
       - ./configs/otelcol/config.yaml:/etc/otelcol/config.yaml:ro
     command: ["--config", "/etc/otelcol/config.yaml"]
     environment:
-      - SENTRY_URL
-      - SENTRY_ORG_SLUG
-      - SENTRY_AUTH_TOKEN
       - ELASTICSEARCH_HOSTS
       - ELASTICSEARCH_USERNAME
       - ELASTICSEARCH_PASSWORD
       - OTEL_PROBABILISTIC_SAMPLING_PERCENTAGE
+      - OTELCOL_BASIC_AUTH_PASSWORD
     ports:
       - ${OTELCOL_OTLP_GRPC_EXPOSE:-127.0.0.1:14317}:4317
       - ${OTELCOL_OTLP_HTTP_EXPOSE:-127.0.0.1:14318}:4318
